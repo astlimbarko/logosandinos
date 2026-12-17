@@ -1,0 +1,28 @@
+# 06 · Pruebas, trazabilidad y evidencia
+
+**Estado inicial: especificadas, no ejecutadas.** Usar datos ficticios y ambiente autorizado. Comprobar resultados visibles y registros persistidos. Los CP existentes conservan su ID; QA es una extensión del paquete de implementación.
+
+| Requisito / historia | Pantalla | Prueba y condición de aceptación |
+|---|---|---|
+| RF1 / H01 | 01, 02, 03 | **CP-01:** con E-01 activo y sin LOT-017, dar de alta tilapia con 1.000 peces y verificar detalle tras recarga. **CP-02:** repetir el código en E-01; rechazar y conservar el original. |
+| RF2 / H02 | 03, 04A | **CP-03:** desde 1.000 transferir 300 a un destino habilitado; verificar 700 en origen, 300 atribuibles al destino y registro de ambos. El Word usa E-02; la maqueta E-04. Usar E-04 limpio para esta semilla y registrar el destino utilizado. Identidad del destino pendiente de D01. |
+| RF2 / H03 | 03, 04B | **CP-04:** reiniciar baseline a 1.000 y separar 400 a SUB-017-A; verificar 600 en origen, 400 en el sublote y vínculo. Si se ejecuta inmediatamente después de CP-03 sin reiniciar, quedan 300, no 600. |
+| RF5 / H04 | 03, panel | **CP-11:** con 100 disponibles, registrar mortalidad de 12 y verificar 88 y registro durable. Pedir luego 89; debe rechazarse sin efecto. |
+| RF3 / H05 | 05, 06 | **CP-06:** guardar para E-01 seis lecturas de prueba y fecha/hora/responsable; recargar y comprobar los seis valores. **QA-06A:** sin umbral, guardar y ver «Alerta no evaluada». **QA-06B:** con umbral ficticio aprobado para prueba, un valor válido fuera del rango se guarda con alerta; no implica validar umbrales productivos. |
+| RF3 / H06 | 05, panel | **CP-07:** guardar y consultar un tratamiento para el estanque. **QA-07B:** repetir vinculado a un lote y comprobar destinatario correcto; no duplicar registros por consultarlo en la vista del estanque. |
+| RF4 / H07 | 05, panel | **CP-09:** registrar 5 kg de alimento ficticio para E-01 con fecha y responsable; recargar y comprobar que figura una sola vez. |
+| RF5/RF6 · H08–H10 | Fuera de alcance | Los casos CP-10, CP-05 y CP-08 quedan en el informe como referencia; no cuentan como criterios de cierre de I1/I2. |
+
+## Invariantes y fallos que hay que probar
+
+- **QA-INT-01:** con saldo 1.000 probar 0, negativo, decimal y 1.001: rechazo sin escritura. Con 1 y, cuando la operación lo permita, 1.000, comprobar saldo 999 y 0 respectivamente usando precondiciones independientes.
+- **QA-INT-02:** división en dos destinos; si el segundo es inválido o la suma supera el saldo, no se crea el primero y no se descuenta nada. Probar también combinación válida.
+- **QA-CON-01:** saldo 100, dos solicitudes simultáneas autorizadas para descontar 70. Solo una se confirma, el saldo final es 30 y no quedan destinos sueltos.
+- **QA-REI-01:** reenviar la misma solicitud de movimiento tras simular un resultado incierto; no duplicar el descuento ni el movimiento.
+- **QA-PER-01 (RNF2):** iniciar con rol habilitado, realizar una acción permitida. Repetir como solo lectura y luego sin sesión; debe rechazarse por la base, incluso sin usar los botones. Probar escritura directa del saldo y lectura fuera del ámbito si existe una política de ámbito.
+- **QA-RES-01 (RNF3):** documentar una restauración de prueba y comprobar registros y relaciones. Si no se ejecutó, dejarlo como pendiente de piloto, no aprobado.
+- **QA-UX-01 (RNF4):** probar en anchos de escritorio, laptop y móvil, con teclado y tacto; validar etiquetas, mensajes, filtros, guardado y rutas al recargar. Anotar dispositivo/navegador y condiciones; no prometer tiempos sin medir.
+
+## Registro de demo
+
+Por caso: ID, historia, versión o commit, ambiente, precondiciones, resultado observado, evidencia, fecha y responsable. Estados: aprobado, fallido, bloqueado o no ejecutado. Guardar un enlace o captura del flujo real y, cuando corresponda, prueba de persistencia. Una maqueta no cuenta como evidencia.
