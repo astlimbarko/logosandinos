@@ -40,3 +40,7 @@ Destino exclusivo: proyecto Lagos Andinos S.A. (no VisionHub). Migración aplica
 La semilla académica `supabase/seed_demo.sql` ejecutó las operaciones por la RPC real de la base, incluido el reintento idempotente. Resultado: 5 lotes, 2.058 peces de saldo, 2 movimientos, 2 mediciones, mortalidad de 12 peces, un tratamiento ficticio y un suministro de prueba. El saldo se verificó en la transacción. El chequeo de seguridad no mostró incidencias RLS; reportó advertencia de protección de contraseñas filtradas desactivada. La configuración es exclusivamente académica y las cuentas deben retirarse al finalizar la demostración.
 
 Pendiente: E2E por navegador en Firebase, concurrencia multi-sesión, recuperación y despliegue.
+
+## Publicación en Firebase Hosting — 17/12/2026
+
+La CLI autenticada confirmó el acceso al proyecto lagosandina. La publicación de Hosting finalizó correctamente y el navegador abrió https://lagosandina.web.app/ mostrando el login de Lagos Andinos con las dos ayudas de contraseña de demostración. Los dos roles y sus permisos ya se validaron mediante el SDK contra Supabase remoto. Quedan pendientes las pruebas E2E de los flujos autenticados en navegador, concurrencia multi-sesión, restauración, ejecución de Docker y validación de interfaces en varios tamaños de pantalla.
