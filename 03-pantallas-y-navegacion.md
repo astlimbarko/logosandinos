@@ -10,9 +10,9 @@ Extraer el ZIP de capturas en la misma raíz que SPEC.md. Las imágenes muestran
 | 04 · [Trasladar](docs/prototipos/04a-trasladar.png) / [Dividir](docs/prototipos/04b-dividir.png) | /lotes/:id/movimiento | Misma pantalla, dos modos. Origen, saldo, fecha y destino; división añade renglones con código, estanque y cantidad. Previsualizar saldo, guardar, cancelar y mostrar conflictos. Los dos ejemplos de los PNG parten de 1.000 por separado. |
 | 05 · [Seguimiento por estanque](docs/prototipos/05-seguimiento.png) | /estanques/:id/seguimiento | Elegir estanque y período. Pestañas Agua, Tratamientos y Alimentación. Agua lista fecha/hora y estado y permite ver las seis lecturas en un panel; tratamientos y alimentación se registran en paneles cortos. |
 | 06 · [Nueva medición de agua](docs/prototipos/06-medicion.png) | /estanques/:id/mediciones/nueva | Estanque, fecha, hora, responsable, temperatura, pH, oxígeno disuelto, amonio, nitritos y turbidez. Mostrar unidades definidas, error de campo y nota de alerta no evaluada. Guardar y volver a Agua. |
-| 07 · [Operación de hoy](docs/prototipos/07-dashboard-propuesta.png) | /operacion (futuro) | Propuesta adicional: resumen, prioridad por estanque, actividad reciente y configuración pendiente. No implementar en I1/I2. |
+| 07 · [Operación de hoy](docs/prototipos/07-dashboard-propuesta.png) | /operacion | Dashboard de consulta aprobado: saldo, lotes y estanques activos, mortalidad, mediciones y movimientos recientes; no configura ni modifica datos. |
 
-Flujo de acceso sin maqueta comprometida: inicio de sesión sencillo y salida. Tras iniciar, mostrar la vista de lotes o estanques que el rol tenga permiso de usar. Incluir accesos básicos entre ambos módulos; no introducir un dashboard para resolver la navegación.
+Flujo de acceso sin maqueta comprometida: inicio de sesión sencillo y salida. Tras iniciar, mostrar la vista de lotes o estanques que el rol tenga permiso de usar. Incluir accesos básicos entre ambos módulos; el administrador inicia en el dashboard, el funcionario en lotes.
 
 ## Paneles auxiliares
 

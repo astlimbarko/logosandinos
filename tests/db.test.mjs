@@ -1,0 +1,50 @@
+import {PGlite} from '@electric-sql/pglite';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+
+test('PostgreSQL: schema, RLS, transactional stock and idempotency',async()=>{
+ const db=new PGlite();
+ try {
+  await db.exec("create role anon; create role authenticated; create schema auth; create table auth.users (id uuid primary key,email text unique); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$; grant usage on schema auth to authenticated; grant execute on function auth.uid() to authenticated;");
+  await db.exec(await fs.readFile('supabase/migrations/20261217192813_lagos_andinos_demo.sql','utf8'));
+  const u='00000000-0000-4000-8000-000000000001',a='00000000-0000-4000-8000-000000000002';
+  await db.query("insert into auth.users values ($1,'richard@example.com'),($2,'gonzalo@example.com')",[u,a]);
+  await db.exec(await fs.readFile('supabase/seed_profiles.sql','utf8'));
+  const ponds=(await db.query('select id,codigo from estanques order by codigo')).rows;
+  const es=(await db.query("select id from especies where nombre='Tilapia'")).rows[0].id;
+  const pond=i=>ponds[i].id;
+  const actor=async id=>{await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated')};
+  await actor(u);
+  const op=async (kind,params,request=crypto.randomUUID())=>(await db.query('select public.operar($1,$2::jsonb,$3) id',[kind,JSON.stringify(params),request])).rows[0].id;
+  const saldo=async id=>(await db.query('select saldo_actual from lotes where id=$1',[id])).rows[0].saldo_actual;
+  const fecha='2026-01-10';
+  const alta={codigo:'LOT-017',especie_id:es,estanque_id:pond(0),procedencia:'Demo',fecha,cantidad:'1000'};
+  const lot=await op('alta',alta);
+  assert.equal(await saldo(lot),1000);
+  await assert.rejects(op('alta',alta));
+  const send={lote_id:lot,fecha,destinos:[{codigo:'SUB-017-A',estanque_id:pond(1),cantidad:'300'}]};
+  const key=crypto.randomUUID();
+  const mov=await op('traslado',send,key);assert.equal(await saldo(lot),700);
+  assert.equal(await op('traslado',send,key),mov);assert.equal(await saldo(lot),700);
+  await assert.rejects(op('division',{lote_id:lot,fecha,destinos:[{codigo:'SUB-B',estanque_id:pond(2),cantidad:'400'},{codigo:'SUB-C',estanque_id:pond(3),cantidad:'400'}]}));
+  assert.equal(await saldo(lot),700);
+  const count=(await db.query('select count(*)::int n from lotes')).rows[0].n;assert.equal(count,2);
+  await op('division',{lote_id:lot,fecha,destinos:[{codigo:'SUB-B',estanque_id:pond(2),cantidad:'400'},{codigo:'SUB-C',estanque_id:pond(3),cantidad:'100'}]});
+  assert.equal(await saldo(lot),200);
+  await op('mortalidad',{lote_id:lot,fecha,cantidad:'12',causa:'Prueba'});
+  assert.equal(await saldo(lot),188);
+  await assert.rejects(op('mortalidad',{lote_id:lot,fecha,cantidad:'189',causa:'Prueba'}));
+  assert.equal(await saldo(lot),188);
+  const w=await op('agua',{estanque_id:pond(0),medido_en:'2026-01-10T12:00:00-04:00',temperatura:'20',ph:'7',oxigeno_disuelto:'7',amonio:'0.2',nitritos:'0.1',turbidez:'20'});
+  assert.equal((await db.query('select estado_alerta from mediciones_agua where id=$1',[w])).rows[0].estado_alerta,'Fuera de rango demo');
+  await op('tratamiento',{estanque_id:pond(0),lote_id:lot,fecha,producto:'Tratamiento ficticio',cantidad:'',unidad:''});
+  const food=(await db.query('select id from tipos_alimento limit 1')).rows[0].id;
+  await op('alimentacion',{estanque_id:pond(0),tipo_alimento_id:food,fecha,cantidad:'5',unidad:'kg'});
+  await assert.rejects(db.query('update lotes set saldo_actual=999 where id=$1',[lot]));
+  await actor(a);assert.equal(await saldo(lot),188);
+  await assert.rejects(op('mortalidad',{lote_id:lot,fecha,cantidad:'1',causa:'No permitido'}));
+  await db.exec('reset role; set role anon');
+  await assert.rejects(db.query('select * from lotes'));
+ } finally {await db.close();}
+});

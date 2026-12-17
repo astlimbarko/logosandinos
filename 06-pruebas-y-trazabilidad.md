@@ -26,3 +26,9 @@
 ## Registro de demo
 
 Por caso: ID, historia, versión o commit, ambiente, precondiciones, resultado observado, evidencia, fecha y responsable. Estados: aprobado, fallido, bloqueado o no ejecutado. Guardar un enlace o captura del flujo real y, cuando corresponda, prueba de persistencia. Una maqueta no cuenta como evidencia.
+
+## Resultado de validación local — 17/12/2026
+
+`npm test` ejecutó la migración SQL en PostgreSQL embebido con un esquema Auth y roles de prueba. Resultado: aprobado para el escenario automatizado de alta, duplicado, traslado, reintento idempotente, rechazo de división que excede el saldo, división múltiple válida, mortalidad y rechazo por saldo insuficiente, agua fuera de rango DEMO-1, tratamiento, alimento, rechazo de escritura directa, administrador de lectura y rechazo anónimo. No es evidencia de ejecución en Supabase remoto.
+
+Pendiente: pruebas E2E de navegador con cuentas reales de demo, prueba de solicitudes concurrentes en sesiones independientes, restauración y publicación. La compilación Vite inicial pasó; no se ha desplegado la aplicación.

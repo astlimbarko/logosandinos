@@ -1,7 +1,7 @@
 # Lagos Andinos: especificación para implementar
 
 **Estado:** alcance y tecnologías definidos; políticas marcadas como pendientes no están aprobadas.  
-**Producto:** una aplicación web responsiva de operación acuícola, usable en PC, laptop y celular.  
+**Producto:** una aplicación web responsiva de operación acuícola, usable en PC, laptop, tablet y celular.  
 **Fuente académica:** Informe final de Lagos Andinos, 69 páginas (documento académico de referencia), Partes A, B y E–H y anexos C–D. Los archivos de este paquete son autosuficientes para iniciar; el informe sirve como respaldo, no como requisito para abrir los specs.
 
 ## Resultado esperado
@@ -13,12 +13,12 @@ Un equipo puede registrar y consultar la operación de sus lotes y estanques sin
 | I1 · Lotes y movimientos | H01, H02, H03 | Alta de lote; traslado y división con saldo y trazabilidad correctos. |
 | I2 · Seguimiento de crianza | H04, H05, H06, H07 | Mortalidad, medición de agua, tratamiento y alimentación guardados y recuperables. |
 
-Base transversal de la demo: autenticación, autorización por rol, catálogos iniciales de prueba, lectura de lotes/estanque y acceso responsivo. No se pide diseñar un mantenedor completo de catálogos ni un panel de administración.
+Base transversal de la demo: autenticación, dos roles de demo (FUNCIONARIO y ADMINISTRADOR), autorización por rol, catálogos iniciales de prueba, lectura de lotes/estanque y acceso responsivo. No se pide diseñar un mantenedor completo de catálogos ni un panel de administración.
  
 ## Límites
 
 - H08 cosecha, H09 historial integral y H10 producción cosechada no forman parte de I1/I2. Los vínculos de origen y registros de movimientos sí son necesarios.
-- El panel 07, **Operación de hoy**, es una propuesta para el jefe de producción, fuera del alcance comprometido. No se implementa por el hecho de tener maqueta.
+- El dashboard administrativo (panel 07) se incorpora al alcance académico por aprobación del usuario del 17/12/2026. Incluye saldo de peces, lotes y estanques activos, mortalidad, agua y movimientos recientes. No incluye cosecha ni administración de usuarios.
 - Fuera del alcance: facturación, ventas, inventario de alimento completo, programación automática de tareas, alertas externas, edición retroactiva y aplicación nativa.
 - Las imágenes son referencias visuales; no son pantallas ejecutables, evidencia de pruebas ni fuente de umbrales. Las situaciones “Trasladar” y “Dividir” son modos de una sola pantalla.
 

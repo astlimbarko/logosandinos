@@ -11,9 +11,9 @@ Fuente: informe final, Partes A, F y G (pp. 20–27 y 44–54). Se conservan los
 | Técnico de calidad del agua | Registrar mediciones y consultar las de un estanque. |
 | Responsable sanitario | Registrar y consultar tratamientos autorizados. |
 | Encargado de alimentación | Registrar y consultar suministro realizado. |
-| Supervisor o jefe de producción | Consultar los registros operativos de su ámbito; el dashboard integral se propone fuera de I1/I2. |
+| Supervisor o jefe de producción | Consultar los registros operativos de su ámbito; el dashboard de consulta se incorpora a la demostración académica. |
 
-Una persona puede desempeñar más de una función si se autoriza; no asumir que todos los usuarios tienen todos los permisos. El modelo definitivo de autorización y las correcciones históricas siguen en D02/D05.
+Para esta demo, los actores operativos se agrupan en FUNCIONARIO (registro de H01–H07 y consulta). ADMINISTRADOR solo consulta dashboard, lotes y estanques; no administra usuarios ni modifica datos. Sin permisos productivos. El modelo definitivo y las correcciones históricas siguen en D02/D05.
 
 ## Funcionales y criterios de aceptación
 

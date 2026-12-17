@@ -4,7 +4,7 @@ Decisión adoptada: una web responsiva, sin app nativa ni servidor Express separ
 
 | Capa o herramienta | Decisión |
 |---|---|
-| Cliente | React, TypeScript, Vite y Material UI. Separar vistas/componentes de validación, acceso y llamadas. Un tema único para todos los tamaños de pantalla. |
+| Cliente | React, TypeScript, Vite, Material UI, React Router y @supabase/supabase-js. Separar vistas/componentes de validación, acceso y llamadas. Un tema único para todos los tamaños de pantalla. |
 | Reglas de dominio | PostgreSQL en Supabase para escrituras críticas: saldos, movimientos y autorización. Los mensajes de la UI explican la regla, no sustituyen restricciones ni controles del servidor. |
 | Datos y usuarios | Supabase PostgreSQL, Supabase Auth y políticas RLS. Configurar por ambiente y documentar roles y ámbito autorizado. |
 | Entorno | Node.js dentro de Docker. Definir una versión soportada en el Dockerfile al implementar y fijar dependencias con lockfile. VS Code, Git y GitHub para trabajo/versionado. |

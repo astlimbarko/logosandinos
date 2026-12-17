@@ -82,3 +82,10 @@ TA ||--o{ SA : tipo
 - Migraciones SQL versionadas, ordenadas y revisadas. No incluir en la primera migración irreversible las entidades condicionadas por D01/D03.
 - Semilla exclusivamente ficticia: especies, estanques diferenciados, usuarios de prueba según política de demo y datos para los casos. Para CP-01 se inicia sin LOT-017 en E-01; para CP-03/04 se parte de 1.000 peces y se reinicia entre escenarios. No mezclar datos sembrados con registros generados por una prueba.
 - Pruebas de invariantes, rollback, permisos y persistencia; registrar los resultados, no solo las consultas usadas.
+
+## Variante aprobada para la demostración académica (17/12/2026)
+
+- El movimiento parcial crea un lote destino vinculado. Los lotes con saldo cero conservan historial. La demo usa una regla de no mezclar especies por estanque.
+- Dos perfiles de demo: FUNCIONARIO registra por una RPC transaccional; ADMINISTRADOR consulta. Ninguno administra infraestructura ni puede escribir directamente en las tablas.
+- `mediciones_agua` guarda `estado_alerta` y `version_umbral` para los rangos ficticios DEMO-1. No se implementa un catálogo de umbrales productivos.
+- La idempotencia se conserva en el esquema no expuesto `lagos_private`. Todas las escrituras operativas validan la identidad y el rol activo.
