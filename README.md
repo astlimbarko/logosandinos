@@ -28,3 +28,7 @@ Configurar las variables para el build local, autenticar Firebase CLI (`firebase
 - [SPEC](SPEC.md) · [AGENTS.md](AGENTS.md)
 - [Requerimientos](01-requerimientos.md) · [Arquitectura](05-arquitectura-y-despliegue.md) · [Decisiones](08-decisiones-y-pendientes.md)
 - [Prototipos](docs/prototipos) · [Pruebas](06-pruebas-y-trazabilidad.md)
+
+## Semilla académica opcional
+
+Después de crear las cuentas y perfiles, `supabase/seed_demo.sql` genera un conjunto ficticio con cinco lotes, dos movimientos, agua, mortalidad, tratamiento y alimentación por la RPC. No ejecutarlo en una base con lotes existentes. Se verificó en el proyecto de demo el 17/12/2026. La base real no se usa.

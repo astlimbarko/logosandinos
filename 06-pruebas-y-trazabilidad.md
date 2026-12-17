@@ -32,3 +32,11 @@ Por caso: ID, historia, versión o commit, ambiente, precondiciones, resultado o
 `npm test` ejecutó la migración SQL en PostgreSQL embebido con un esquema Auth y roles de prueba. Resultado: aprobado para el escenario automatizado de alta, duplicado, traslado, reintento idempotente, rechazo de división que excede el saldo, división múltiple válida, mortalidad y rechazo por saldo insuficiente, agua fuera de rango DEMO-1, tratamiento, alimento, rechazo de escritura directa, administrador de lectura y rechazo anónimo. No es evidencia de ejecución en Supabase remoto.
 
 Pendiente: pruebas E2E de navegador con cuentas reales de demo, prueba de solicitudes concurrentes en sesiones independientes, restauración y publicación. La compilación Vite inicial pasó; no se ha desplegado la aplicación.
+
+## Validación en Supabase remoto — 17/12/2026
+
+Destino exclusivo: proyecto Lagos Andinos S.A. (no VisionHub). Migración aplicada, 11 tablas con RLS, 3 especies, 5 estanques y 2 tipos de alimento. Cuentas de prueba creadas en Auth y vinculadas a perfiles; login real mediante SDK confirmado para ambos roles. El funcionario pudo consultar catálogos, y el administrador recibió 42501 ante una escritura RPC prohibida.
+
+La semilla académica `supabase/seed_demo.sql` ejecutó las operaciones por la RPC real de la base, incluido el reintento idempotente. Resultado: 5 lotes, 2.058 peces de saldo, 2 movimientos, 2 mediciones, mortalidad de 12 peces, un tratamiento ficticio y un suministro de prueba. El saldo se verificó en la transacción. El chequeo de seguridad no mostró incidencias RLS; reportó advertencia de protección de contraseñas filtradas desactivada. La configuración es exclusivamente académica y las cuentas deben retirarse al finalizar la demostración.
+
+Pendiente: E2E por navegador en Firebase, concurrencia multi-sesión, recuperación y despliegue.
