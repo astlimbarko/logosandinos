@@ -27,3 +27,9 @@ Actores y permisos según [requerimientos](01-requerimientos.md). Todo caso oper
 - H02: elegir crear sublote o incrementar lote de destino existente compatible, sin modificar la cantidad inicial original. Mantener H03 como creación de sublotes.
 - Soporte transversal mínimo: crear estanque activo/inactivo, código único, nombre y capacidad informativa; desactivar solo sin peces.
 - R07 revisada: no se permite borrado duro ni edición del saldo. El funcionario puede anular un movimiento con motivo mediante RPC; se conserva el historial y se rechaza si hay actividad posterior del destino o saldo insuficiente.
+
+## Mantenimiento complementario autorizado
+- H01 / datos descriptivos: edición de código único por estanque y procedencia sin dependencias, sin editar especie, ubicación, fecha de siembra, cantidad inicial ni saldo.
+- Alta errónea: anulación sólo sin dependencias y saldo intacto; confirmar motivo; saldo cero con cantidad inicial histórica. Eliminar sólo lote anulado y sin dependencias; consultar auditoría.
+- Estanque: editar código, nombre y capacidad informativa; reactivar; desactivar vacío; eliminar exclusivamente sin historial operativo, incluso de lotes eliminados. Mantener instantáneas de los cambios.
+- Richard ejecuta las operaciones; Gonzalo consulta sin capacidad de escritura UI o RPC.

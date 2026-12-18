@@ -9,6 +9,7 @@ test('PostgreSQL: schema, RLS, transactional stock and idempotency',async()=>{
   await db.exec("create role anon; create role authenticated; create schema auth; create table auth.users (id uuid primary key,email text unique); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$; grant usage on schema auth to authenticated; grant execute on function auth.uid() to authenticated;");
   await db.exec(await fs.readFile('supabase/migrations/20261217194807_lagos_andinos_demo.sql','utf8'));
   await db.exec(await fs.readFile('supabase/migrations/20261218014212_correcciones_qa.sql','utf8'));
+  await db.exec(await fs.readFile('supabase/migrations/20261218020636_mantenimiento_operativo.sql','utf8'));
   const u='00000000-0000-4000-8000-000000000001',a='00000000-0000-4000-8000-000000000002';
   await db.query("insert into auth.users values ($1,'richard@example.com'),($2,'gonzalo@example.com')",[u,a]);
   await db.exec(await fs.readFile('supabase/seed_profiles.sql','utf8'));
@@ -64,7 +65,40 @@ test('PostgreSQL: schema, RLS, transactional stock and idempotency',async()=>{
   const empty=await op('nuevo_estanque',{codigo:'E-07',nombre:'Vacío',capacidad:'500',activo:'true'});
   await op('desactivar_estanque',{estanque_id:empty});
   await assert.rejects(op('alta',{...alta,estanque_id:empty}),/inactivo/);
+  // Mantenimiento aprobado: solo funcionario, no cambiar existencias por edición.
+  await op('reactivar_estanque',{estanque_id:empty});
+  await op('editar_estanque',{estanque_id:empty,codigo:' E-08 ',nombre:'Renombrado',capacidad:'700'});
+  assert.equal((await db.query('select codigo from estanques where id=$1',[empty])).rows[0].codigo,'E-08');
+  await assert.rejects(op('editar_estanque',{estanque_id:empty,codigo:'E-01',nombre:'Duplicado',capacidad:'1'}),/ya existe/);
+  await op('eliminar_estanque',{estanque_id:empty,motivo:'Alta errónea'});
+  assert.equal((await db.query('select count(*)::int n from estanques where id=$1',[empty])).rows[0].n,0);
+  await assert.rejects(op('eliminar_estanque',{estanque_id:pnew,motivo:'No'}),/historial/);
+  const tmp=await op('nuevo_estanque',{codigo:'E-09',nombre:'Prueba',capacidad:'500',activo:'true'});
+  const wrong=await op('alta',{...alta,estanque_id:tmp,codigo:'ERROR',cantidad:'12'});
+  await op('editar_lote',{lote_id:wrong,codigo:'CORREGIDO',procedencia:'Corregida'});
+  assert.equal(await saldo(wrong),12);
+  await assert.rejects(op('anular_lote',{lote_id:lot,motivo:'No'}),/historial/);
+  await assert.rejects(op('eliminar_lote',{lote_id:wrong,motivo:'No'}),/anulado sin peces/);
+  await assert.rejects(op('editar_lote',{lote_id:existing,codigo:'LOT-DEST',procedencia:'No'}),/procedencia/);
+  const request=crypto.randomUUID();await op('anular_lote',{lote_id:wrong,motivo:'Alta ficticia errónea'},request);
+  await op('anular_lote',{lote_id:wrong,motivo:'Alta ficticia errónea'},request);
+  assert.equal(await saldo(wrong),0);
+  assert.equal((await db.query('select cantidad_inicial from lotes where id=$1',[wrong])).rows[0].cantidad_inicial,12);
+  await assert.rejects(op('tratamiento',{estanque_id:tmp,lote_id:wrong,fecha,producto:'Prueba'}),/fuera del estanque/);
+  await op('eliminar_lote',{lote_id:wrong,motivo:'Archivo de prueba'});
+  assert.equal((await db.query('select count(*)::int n from lotes where id=$1',[wrong])).rows[0].n,0);
+  assert.equal((await db.query("select count(*)::int n from historial_mantenimiento where entidad_id=$1 and accion='anular_lote'",[wrong])).rows[0].n,1);
+  await assert.rejects(op('eliminar_estanque',{estanque_id:tmp,motivo:'No'}),/historial/);
   await actor(a);assert.equal(await saldo(lot),168);
+  for(const [action,params] of [
+    ['editar_estanque',{estanque_id:pnew,codigo:'X',nombre:'X',capacidad:'1'}],
+    ['reactivar_estanque',{estanque_id:pnew}],['eliminar_estanque',{estanque_id:pnew,motivo:'No'}],
+    ['desactivar_estanque',{estanque_id:pnew}],['editar_lote',{lote_id:lot,codigo:'X',procedencia:'X'}],
+    ['anular_lote',{lote_id:lot,motivo:'No'}],['eliminar_lote',{lote_id:lot,motivo:'No'}]
+  ]) await assert.rejects(op(action,params),/autorizado/);
+  assert.ok((await db.query('select count(*)::int n from historial_mantenimiento')).rows[0].n>=6);
+  await assert.rejects(db.query('delete from historial_mantenimiento'));
+
   await assert.rejects(op('nuevo_estanque',{codigo:'NO',nombre:'No',capacidad:'1',activo:'true'}));
   await assert.rejects(op('anular_movimiento',{movimiento_id:m2,motivo:'No'}));
 

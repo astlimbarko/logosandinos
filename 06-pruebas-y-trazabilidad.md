@@ -53,3 +53,8 @@ La CLI autenticada confirmó el acceso al proyecto lagosandina. La publicación 
 - H03: Richard reportó división correcta; regresión automatizada local aprobada.
 - Pruebas locales de migración nueva y anterior, autorización de ambos roles, saldos, reversión y desactivación: npm test aprobado. No implican todos los flujos E2E.
 - Docker: sin binario ni socket disponible en este entorno; no se ejecutó imagen.
+
+## Mantenimiento operativo posterior — 17/12/2026
+Prueba automatizada PostgreSQL embebida: aprobada para edición de estanque y lote, unicidad, reactivación, eliminación de estanque sin historial, rechazo de eliminación con historial, rechazo de modificación de procedencia con dependencias, anulación de alta independiente con saldo cero y cantidad inicial intacta, idempotencia de anulación, protección de tratamiento sobre lote anulado, eliminación de lote sin dependencias y conservación de auditoría, rechazo de eliminación de estanque con historial de lote eliminado, rechazo de las siete operaciones nuevas/de mantenimiento por ADMINISTRADOR y escritura directa prohibida. Regresión H01–H07 y compilación aprobadas.
+
+Validación remota: migración aplicada al proyecto Lagos Andinos autorizado; prueba de mantenimiento con rollback aprobada, sin modificar los 10 lotes ni los 2.058 peces.
