@@ -44,3 +44,12 @@ Pendiente: E2E por navegador en Firebase, concurrencia multi-sesión, recuperaci
 ## Publicación en Firebase Hosting — 17/12/2026
 
 La CLI autenticada confirmó el acceso al proyecto lagosandina. La publicación de Hosting finalizó correctamente y el navegador abrió https://lagosandina.web.app/ mostrando el login de Lagos Andinos con las dos ayudas de contraseña de demostración. Los dos roles y sus permisos ya se validaron mediante el SDK contra Supabase remoto. Quedan pendientes las pruebas E2E de los flujos autenticados en navegador, concurrencia multi-sesión, restauración, ejecución de Docker y validación de interfaces en varios tamaños de pantalla.
+
+## QA manual de Richard y correcciones (17/12/2026)
+- INC-01/05: cinco estanques ocupados confirmados por consulta remota; el mantenedor no existía (alcance original). Ampliación aprobada: alta y desactivación sin peces, no borrado.
+- INC-02: código anterior siempre creaba sublote; nuevo modo de traslado a lote existente compatible. Prueba local aprobada: suma de 20, cantidad inicial de destino intacta.
+- INC-03/06: restricción de unicidad por estanque confirmada. Validación UI y servidor; error de dominio y no modificación parcial. Prueba local aprobada.
+- INC-04: DEMO-100-T en E-05 tiene 4 de los 8 peces iniciales; el registro de Richard no fue modificado. Anulación segura con motivo, fecha y autor, rechazo ante actividad posterior. Pruebas locales de devolución, idempotencia y bloqueo aprobadas.
+- H03: Richard reportó división correcta; regresión automatizada local aprobada.
+- Pruebas locales de migración nueva y anterior, autorización de ambos roles, saldos, reversión y desactivación: npm test aprobado. No implican todos los flujos E2E.
+- Docker: sin binario ni socket disponible en este entorno; no se ejecutó imagen.

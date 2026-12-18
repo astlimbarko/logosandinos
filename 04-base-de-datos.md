@@ -89,3 +89,6 @@ TA ||--o{ SA : tipo
 - Dos perfiles de demo: FUNCIONARIO registra por una RPC transaccional; ADMINISTRADOR consulta. Ninguno administra infraestructura ni puede escribir directamente en las tablas.
 - `mediciones_agua` guarda `estado_alerta` y `version_umbral` para los rangos ficticios DEMO-1. No se implementa un catálogo de umbrales productivos.
 - La idempotencia se conserva en el esquema no expuesto `lagos_private`. Todas las escrituras operativas validan la identidad y el rol activo.
+
+## Ajuste mínimo posterior a QA — aprobado 17/12/2026
+La migración de correcciones agrega `estanques.capacidad` (entero positivo, nullable para históricos; informativa), y `movimientos_lote.anulado_en`, `anulado_por`, `motivo_anulacion`. Se conserva la relación con destinos y el autor. Se elimina únicamente el límite superior de saldo respecto a cantidad inicial: el saldo puede crecer al recibir peces, pero nunca ser negativo. La cantidad inicial nunca se reescribe. Las operaciones se serializan mediante lock transaccional para la demo y conservan RLS e idempotencia. Una anulación devuelve el saldo dentro de la misma transacción solo si no hay actividad posterior en destino y el origen admite los peces. Los lotes sin saldo y los movimientos anulados permanecen consultables.

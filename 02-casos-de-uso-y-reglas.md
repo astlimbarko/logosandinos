@@ -21,3 +21,9 @@ Actores y permisos según [requerimientos](01-requerimientos.md). Todo caso oper
 - R05 · Tiempo y autor: distinguir cuándo ocurrió un evento de cuándo se registró. Mostrar fecha/hora de la operación en hora Bolivia. El autor autenticado no es un texto editable. Si se permite otro responsable operativo, debe ser una selección válida y autorizada; mantener ambos campos diferenciados.
 - R06 · Lecturas: no confundir dominio físico válido con rango operativo aprobado. No inventar unidades, umbrales, fase ni diagnóstico; usar D03. Con configuración parcial mostrar cuáles parámetros no se evaluaron; marcar alerta solo para parámetros realmente evaluados fuera de su rango.
 - R07 · Correcciones: sin edición directa del saldo, borrado duro ni reversión histórica en la demo. El flujo de corrección y sus permisos quedan en D05.
+
+## Ajustes de QA aprobados — 17/12/2026
+- H01: comprobar unicidad por estanque antes de guardar, repetir validación en servidor y comunicar error comprensible.
+- H02: elegir crear sublote o incrementar lote de destino existente compatible, sin modificar la cantidad inicial original. Mantener H03 como creación de sublotes.
+- Soporte transversal mínimo: crear estanque activo/inactivo, código único, nombre y capacidad informativa; desactivar solo sin peces.
+- R07 revisada: no se permite borrado duro ni edición del saldo. El funcionario puede anular un movimiento con motivo mediante RPC; se conserva el historial y se rechaza si hay actividad posterior del destino o saldo insuficiente.

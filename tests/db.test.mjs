@@ -8,6 +8,7 @@ test('PostgreSQL: schema, RLS, transactional stock and idempotency',async()=>{
  try {
   await db.exec("create role anon; create role authenticated; create schema auth; create table auth.users (id uuid primary key,email text unique); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$; grant usage on schema auth to authenticated; grant execute on function auth.uid() to authenticated;");
   await db.exec(await fs.readFile('supabase/migrations/20261217192813_lagos_andinos_demo.sql','utf8'));
+  await db.exec(await fs.readFile('supabase/migrations/20261218013948_correcciones_qa.sql','utf8'));
   const u='00000000-0000-4000-8000-000000000001',a='00000000-0000-4000-8000-000000000002';
   await db.query("insert into auth.users values ($1,'richard@example.com'),($2,'gonzalo@example.com')",[u,a]);
   await db.exec(await fs.readFile('supabase/seed_profiles.sql','utf8'));
@@ -22,7 +23,7 @@ test('PostgreSQL: schema, RLS, transactional stock and idempotency',async()=>{
   const alta={codigo:'LOT-017',especie_id:es,estanque_id:pond(0),procedencia:'Demo',fecha,cantidad:'1000'};
   const lot=await op('alta',alta);
   assert.equal(await saldo(lot),1000);
-  await assert.rejects(op('alta',alta));
+  await assert.rejects(op('alta',alta),/Ese código ya existe/);
   const send={lote_id:lot,fecha,destinos:[{codigo:'SUB-017-A',estanque_id:pond(1),cantidad:'300'}]};
   const key=crypto.randomUUID();
   const mov=await op('traslado',send,key);assert.equal(await saldo(lot),700);
@@ -42,7 +43,31 @@ test('PostgreSQL: schema, RLS, transactional stock and idempotency',async()=>{
   const food=(await db.query('select id from tipos_alimento limit 1')).rows[0].id;
   await op('alimentacion',{estanque_id:pond(0),tipo_alimento_id:food,fecha,cantidad:'5',unidad:'kg'});
   await assert.rejects(db.query('update lotes set saldo_actual=999 where id=$1',[lot]));
-  await actor(a);assert.equal(await saldo(lot),188);
+  // Ampliación QA: lote existente, devolución segura y protección de historial.
+  const pnew=await op('nuevo_estanque',{codigo:' E-06 ',nombre:'Prueba',capacidad:'1000',activo:'true'});
+  await assert.rejects(op('nuevo_estanque',{codigo:'E-06',nombre:'Prueba',capacidad:'1000',activo:'true'}),/ya existe/);
+  const existing=await op('alta',{...alta,codigo:'LOT-DEST',estanque_id:pnew,cantidad:'10'});
+  const merge={lote_id:lot,fecha,destinos:[{lote_destino_id:existing,estanque_id:pnew,cantidad:'20'}]};
+  const mergeid=await op('traslado',merge);
+  assert.equal(await saldo(lot),168);assert.equal(await saldo(existing),30);
+  assert.equal((await db.query('select cantidad_inicial from lotes where id=$1',[existing])).rows[0].cantidad_inicial,10);
+  await assert.rejects(op('desactivar_estanque',{estanque_id:pnew}),/todavía tiene peces/);
+  const undoKey=crypto.randomUUID();
+  await op('anular_movimiento',{movimiento_id:mergeid,motivo:'Prueba'},undoKey);
+  await op('anular_movimiento',{movimiento_id:mergeid,motivo:'Prueba'},undoKey);
+  assert.equal(await saldo(lot),188);assert.equal(await saldo(existing),10);
+  await assert.rejects(op('anular_movimiento',{movimiento_id:mergeid,motivo:'Prueba'}),/ya fue anulado/);
+  const m2=await op('traslado',merge);
+  await op('mortalidad',{lote_id:existing,fecha,cantidad:'1',causa:'Prueba'});
+  await assert.rejects(op('anular_movimiento',{movimiento_id:m2,motivo:'Prueba'}),/actividad posterior/);
+  assert.equal(await saldo(lot),168);assert.equal(await saldo(existing),29);
+  const empty=await op('nuevo_estanque',{codigo:'E-07',nombre:'Vacío',capacidad:'500',activo:'true'});
+  await op('desactivar_estanque',{estanque_id:empty});
+  await assert.rejects(op('alta',{...alta,estanque_id:empty}),/inactivo/);
+  await actor(a);assert.equal(await saldo(lot),168);
+  await assert.rejects(op('nuevo_estanque',{codigo:'NO',nombre:'No',capacidad:'1',activo:'true'}));
+  await assert.rejects(op('anular_movimiento',{movimiento_id:m2,motivo:'No'}));
+
   await assert.rejects(op('mortalidad',{lote_id:lot,fecha,cantidad:'1',causa:'No permitido'}));
   await db.exec('reset role; set role anon');
   await assert.rejects(db.query('select * from lotes'));
