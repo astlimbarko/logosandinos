@@ -84,3 +84,4 @@ h1{font-weight:760;letter-spacing:-1.15px}h2{color:var(--ink);font-weight:730}
  .login-team ul{margin:4px 0;line-height:1.4}
  .login-visual{padding:24px 9%}
 }
+.maintenance-actions{justify-content:flex-start}.maintenance-note{display:block;color:var(--muted);font-size:12px;line-height:1.5;margin-top:8px}.pond-maintenance{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:9px}.pond-grid .pond-maintenance .MuiButton-root{margin-top:0;min-width:0;padding-inline:10px}.pond-grid .pond-maintenance{border-top:1px solid var(--line);padding-top:12px}
