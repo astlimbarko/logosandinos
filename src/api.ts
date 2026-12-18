@@ -30,6 +30,12 @@ export async function loadData():Promise<Data>{
 export async function rpc(name:string,payload:Record<string,unknown>){
  if(!supabase)throw Error('Supabase no configurado.');
  const {data,error}=await supabase.rpc(name,payload);
- if(error)throw Error(error.message);
+ if(error){
+  if(error.code==='23505')throw Error('Ese código ya existe en el estanque seleccionado; ingresa otro. No se guardaron cambios.');
+  if(error.code==='42501')throw Error('Tu perfil no tiene permiso para realizar esta operación.');
+  if(error.code==='P0001')throw Error(error.message+' No se guardaron cambios.');
+  if(['23514','23502','22P02','22003','22007'].includes(error.code))throw Error('Revisa los campos y cantidades ingresados. No se guardaron cambios.');
+  throw Error('No pudimos confirmar la operación. Actualiza los datos y verifica el resultado antes de reintentar.');
+ }
  return data;
 }
