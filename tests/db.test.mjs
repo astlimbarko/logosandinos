@@ -7,8 +7,8 @@ test('PostgreSQL: schema, RLS, transactional stock and idempotency',async()=>{
  const db=new PGlite();
  try {
   await db.exec("create role anon; create role authenticated; create schema auth; create table auth.users (id uuid primary key,email text unique); create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$; grant usage on schema auth to authenticated; grant execute on function auth.uid() to authenticated;");
-  await db.exec(await fs.readFile('supabase/migrations/20261217192813_lagos_andinos_demo.sql','utf8'));
-  await db.exec(await fs.readFile('supabase/migrations/20261218013948_correcciones_qa.sql','utf8'));
+  await db.exec(await fs.readFile('supabase/migrations/20261217194807_lagos_andinos_demo.sql','utf8'));
+  await db.exec(await fs.readFile('supabase/migrations/20261218014212_correcciones_qa.sql','utf8'));
   const u='00000000-0000-4000-8000-000000000001',a='00000000-0000-4000-8000-000000000002';
   await db.query("insert into auth.users values ($1,'richard@example.com'),($2,'gonzalo@example.com')",[u,a]);
   await db.exec(await fs.readFile('supabase/seed_profiles.sql','utf8'));
